@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM Dashboard - Indian Bank</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        .operation-card {
+            height: 100%;
+            border: none;
+            border-radius: 10px;
+        }
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Success/Error Messages -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- Header Card -->
+                <div class="dashboard-card">
+                    <div class="card-header bg-primary text-white">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h3>🏦 INDIAN BANK ATM</h3>
+                                <p class="mb-0">Welcome to Secure Banking</p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <p class="mb-0">Location: <strong th:text="${atmLocation}"></strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Information -->
+                <div class="dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Account Information</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <p><strong>Account Number:</strong><br>
+                                <span th:text="${account.accountNumber}"></span></p>
+                            </div>
+                            <div class="col-md-4">
+                                <p><strong>Account Type:</strong><br>
+                                <span th:text="${account.accountType ?: 'Savings'}"></span></p>
+                            </div>
+                            <div class="col-md-4">
+                                <p><strong>Current Balance:</strong><br>
+                                <span class="balance-amount">₹<span th:text="${#numbers.formatDecimal(account.balance, 0, 2)}"></span></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operations Grid -->
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card operation-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">💰 Balance Inquiry</h5>
+                                <p class="card-text">Check your current account balance</p>
+                                <a th:href="@{/balance}" class="btn btn-primary w-100">View Balance</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card operation-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">💵 Withdraw Cash</h5>
+                                <p class="card-text">Withdraw money from your account</p>
+                                <a th:href="@{/withdraw}" class="btn btn-warning w-100">Withdraw</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card operation-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">📥 Deposit Money</h5>
+                                <p class="card-text">Deposit money into your account</p>
+                                <a th:href="@{/deposit}" class="btn btn-success w-100">Deposit</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card operation-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">📊 Transaction History</h5>
+                                <p class="card-text">View your transaction history</p>
+                                <a th:href="@{/transaction-history}" class="btn btn-info w-100">View History</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card operation-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">📱 Cardless Withdrawal</h5>
+                                <p class="card-text">Withdraw without ATM card using OTP</p>
+                                <a th:href="@{/cardless-withdrawal}" class="btn btn-secondary w-100">Cardless Withdrawal</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card operation-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">🚪 Logout</h5>
+                                <p class="card-text">Secure logout from the system</p>
+                                <a th:href="@{/logout}" class="btn btn-danger w-100">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Withdrawal Options -->
+                <div class="dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Quick Withdrawal Amounts</h5>
+                        <div class="text-center">
+                            <form th:each="amount : ${quickAmounts}" th:action="@{/withdraw}" method="post" style="display: inline;">
+                                <input type="hidden" name="amount" th:value="${amount}">
+                                <button type="submit" class="btn btn-outline-primary me-2 mb-2">
+                                    ₹<span th:text="${amount}"></span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
